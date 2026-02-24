@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberCloud ERP - Elite Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #00f2fe; --secondary: #4facfe; --dark: #020617; --card: #0f172a; --accent: #f43f5e; --success: #00ff88; --glass: rgba(255, 255, 255, 0.05); }
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--dark); color: #f8fafc; overflow-x: hidden; }
+
+        /* Navbar */
+        nav { position: fixed; top: 0; width: 100%; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(20px); padding: 12px 30px; display: none; align-items: center; justify-content: space-between; z-index: 1000; border-bottom: 2px solid var(--primary); }
+        .nav-links button { background: rgba(255,255,255,0.05); border: 1px solid var(--primary); padding: 8px 18px; border-radius: 30px; color: #94a3b8; font-weight: 600; font-size: 11px; cursor: pointer; transition: 0.3s; margin-right: 5px; }
+        .nav-links button:hover { color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+        /* Profile Hub */
+        .profile-hub { display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative; }
+        .p-circle { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--primary); overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px var(--primary); }
+        .p-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Auth UI */
+        .auth-wrapper { height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: var(--glass); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; padding: 40px; width: 400px; text-align: center; backdrop-filter: blur(20px); }
+        
+        /* Google Icon Fixed */
+        .google-btn { background: #fff; color: #000; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; width: 100%; padding: 14px; border-radius: 15px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .google-btn img { width: 22px; height: 22px; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 5000; }
+        .modal-box { background: var(--card); border: 2px solid var(--primary); border-radius: 30px; padding: 35px; width: 480px; max-width: 90%; position: relative; animation: zoomIn 0.4s ease; overflow-y: auto; max-height: 90vh; }
+        
+        input, select { width: 100%; padding: 15px; margin: 10px 0; border-radius: 15px; border: 1px solid #334155; background: rgba(0,0,0,0.5); color: white; outline: none; }
+        .btn-mega { width: 100%; padding: 16px; border: none; border-radius: 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #000; font-weight: 700; cursor: pointer; text-transform: uppercase; margin-top: 15px; }
+
+        /* Attendance List Styles */
+        .track-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--secondary); }
+        .status-dot { height: 12px; width: 12px; border-radius: 50%; margin-right: 8px; display: inline-block; }
+        .active-dot { background: var(--success); box-shadow: 0 0 10px var(--success); }
+        .absent-dot { background: var(--accent); }
+
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <nav id="navbar">
+        <div class="nav-links">
+            <button onclick="nav('home')">Dashboard</button>
+            <button id="adm-reg" onclick="openModal('registerModal')" style="display:none;">Add New</button>
+            <button id="adm-linker" onclick="openModal('linkerModal')" style="display:none;">Sync Docs</button>
+            <button id="adm-stats" onclick="nav('pageAnalytics')" style="display:none;">Analytics</button>
+        </div>
+        <div class="profile-hub" onclick="document.getElementById('pDrop').classList.toggle('active')">
+            <span id="navName" style="font-family:'Orbitron'; font-size:11px; color:var(--primary);">USER</span>
+            <div class="p-circle" id="navPhoto">U</div>
+            <div class="p-dropdown" id="pDrop" style="position: absolute; top: 60px; right: 0; width: 200px; background: var(--card); border: 1px solid var(--primary); border-radius: 15px; padding: 10px; display: none; flex-direction: column;">
+                <button onclick="logout()" style="color:var(--accent); background:none; border:none; cursor:pointer; text-align:left; padding:10px;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="authBox" class="auth-wrapper">
+        <div class="login-card">
+            <h1 style="font-family:'Orbitron'; color:var(--primary); margin-bottom: 25px;">SECURE ACCESS</h1>
+            <input type="email" id="email" placeholder="Email Address">
+            <input type="password" id="password" placeholder="Password">
+            <button class="btn-mega" onclick="emailLogin()">Terminal Access</button>
+            <button class="google-btn" onclick="googleLogin()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.svg"> Direct Google Connect
+            </button>
+        </div>
+    </div>
+
+    <div id="pageAnalytics" style="display:none; padding: 120px 20px;">
+        <div class="modal-box" style="width: 100%; max-width: 1000px; margin: 0 auto; display:block;">
+            <h2 style="font-family: 'Orbitron'; color: var(--primary);">Supreme Analytics</h2>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <select id="trackRole" style="width: 30%;"><option value="students">Students</option><option value="teachers">Masters</option></select>
+                <select id="trackClass" style="width: 30%;">
+                    <option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option>
+                    <option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option>
+                    <option value="11">Class 11</option><option value="12">Class 12</option>
+                </select>
+                <button class="btn-mega" style="margin:0; width:30%;" onclick="loadAnalytics()">Track Now</button>
+            </div>
+            <div id="analyticsArea" style="margin-top: 30px;"></div>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal-overlay">
+        <div class="modal-box">
+            <span onclick="closeModal('registerModal')" style="float:right; cursor:pointer; color:var(--accent);">&times;</span>
+            <h2 style="font-family: 'Orbitron'; color: var(--primary);">System Registration</h2>
+            <select id="regRole"><option value="student">Student</option><option value="teacher">Master</option></select>
+            <input type="text" id="regName" placeholder="Full Name">
+            <input type="email" id="regEmail" placeholder="Email Address">
+            <select id="regClass">
+                <option value="5">Class 5</option><option value="6">Class 6</option><option value="7">Class 7</option>
+                <option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option>
+                <option value="11">Class 11</option><option value="12">Class 12</option>
+            </select>
+            <button class="btn-mega" onclick="saveToDB()">Register User</button>
+        </div>
+    </div>
+
+    <div id="linkerModal" class="modal-overlay">
+        <div class="modal-box">
+            <span onclick="closeModal('linkerModal')" style="float:right; cursor:pointer; color:var(--accent);">&times;</span>
+            <h2 style="font-family: 'Orbitron'; color: var(--primary);">Document Sync</h2>
+            <input type="email" id="linkMail" placeholder="Student Email">
+            <input type="text" id="idLnk" placeholder="ID Card Link">
+            <input type="text" id="resLnk" placeholder="Result Link">
+            <button class="btn-mega" onclick="syncDocs()">Upload & Sync</button>
+        </div>
+    </div>
+
+    <div id="home" style="display:none; padding: 120px 20px;">
+        <div class="login-card" style="width: 100%; max-width: 800px; margin: 0 auto;">
+            <h1 id="welcomeTitle" style="font-family:'Orbitron';">WELCOME</h1>
+            <div id="studentDocsArea" style="margin-top: 30px; display:none;">
+                <div style="display: flex; gap: 20px; justify-content: center;">
+                    <a id="idD" href="#" target="_blank" class="btn-mega" style="text-decoration:none; padding: 10px 30px;">ID Card</a>
+                    <a id="resD" href="#" target="_blank" class="btn-mega" style="text-decoration:none; padding: 10px 30px; background: white;">Result</a>
+                </div>
+            </div>
+        </div>
+    </div>
+        <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCP7kjL7IeiZh_cfPDbc7XVkLrIcQJLK0E",
+            authDomain: "admin-panel-with-login.firebaseapp.com",
+            projectId: "admin-panel-with-login",
+            storageBucket: "admin-panel-with-login.firebasestorage.app",
+            messagingSenderId: "348520061099",
+            appId: "1:348520061099:web:fb7d1a5daa1c56355f7fee"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        const ADMIN_MAIL = "taj2naw@gmail.com";
+
+        window.openModal = (id) => document.getElementById(id).style.display = 'flex';
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+        window.nav = (id) => {
+            document.getElementById('home').style.display = id === 'home' ? 'block' : 'none';
+            document.getElementById('pageAnalytics').style.display = id === 'pageAnalytics' ? 'block' : 'none';
+        };
+
+        window.googleLogin = () => signInWithPopup(auth, provider);
+        window.emailLogin = () => signInWithEmailAndPassword(auth, email.value, password.value).catch(e => alert(e.message));
+        window.logout = () => signOut(auth).then(() => location.reload());
+
+        async function initPortal(user) {
+            navbar.style.display = 'flex';
+            authBox.style.display = 'none';
+            document.getElementById('home').style.display = 'block';
+            const email = user.email.toLowerCase();
+            navName.innerText = user.displayName || email.split('@')[0];
+            navPhoto.innerHTML = user.photoURL ? `<img src="${user.photoURL}">` : "U";
+
+            if(email === ADMIN_MAIL) {
+                document.getElementById('adm-reg').style.display = 'inline-block';
+                document.getElementById('adm-linker').style.display = 'inline-block';
+                document.getElementById('adm-stats').style.display = 'inline-block';
+                welcomeTitle.innerText = "COMMANDER CONTROL";
+            } else {
+                const sDoc = await getDoc(doc(db, "students", email));
+                if(sDoc.exists()) {
+                    const s = sDoc.data();
+                    welcomeTitle.innerText = "STUDENT: " + s.name;
+                    studentDocsArea.style.display = 'block';
+                    if(s.idLink) idD.href = s.idLink; if(s.resLink) resD.href = s.resLink;
+                    // Mark Attendance
+                    await updateDoc(doc(db, "students", email), { status: "Present", lastSeen: new Date().toLocaleTimeString() });
+                }
+            }
+        }
+
+        window.saveToDB = async () => {
+            const role = regRole.value;
+            const email = regEmail.value.toLowerCase();
+            const data = { name: regName.value, class: regClass.value, email: email, status: "Absent" };
+            await setDoc(doc(db, role === "student" ? "students" : "teachers", email), data);
+            alert("USER REGISTERED!"); closeModal('registerModal');
+        };
+
+        window.syncDocs = async () => {
+            const email = linkMail.value.toLowerCase();
+            await updateDoc(doc(db, "students", email), { idLink: idLnk.value, resLink: resLnk.value });
+            alert("DOCUMENTS SYNCED!"); closeModal('linkerModal');
+        };
+
+        window.loadAnalytics = async () => {
+            const role = trackRole.value;
+            const cls = trackClass.value;
+            const q = query(collection(db, role), where("class", "==", cls));
+            const snap = await getDocs(q);
+            let html = "";
+            snap.forEach(d => {
+                const s = d.data();
+                html += `<div class="track-item">
+                    <span>${s.name} (Class ${s.class})</span>
+                    <span><span class="status-dot ${s.status === 'Present' ? 'active-dot' : 'absent-dot'}"></span> ${s.status}</span>
+                </div>`;
+            });
+            analyticsArea.innerHTML = html || "NO DATA FOUND.";
+        };
+
+        onAuthStateChanged(auth, u => { if(u) initPortal(u); else authBox.style.display = 'flex'; });
+    </script>
+</body>
+</html>
+
